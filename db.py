@@ -1,5 +1,7 @@
 """Database layer for CampusFix. All SQLite code lives here, UI code lives in app.py."""
 import sqlite3
+import hashlib
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -34,6 +36,15 @@ def init_db():
                 status TEXT NOT NULL DEFAULT 'Pending',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'student'
             )
         """)
 
@@ -77,4 +88,42 @@ def update_status(complaint_id, new_status):
         conn.execute(
             "UPDATE complaints SET status = ?, updated_at = ? WHERE id = ?",
             (new_status, now, complaint_id),
+        )
+def hash_password(password):
+    salt = os.urandom(16)
+    h = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 100000)
+    return salt.hex() + "$" + h.hex()
+
+
+def register_user(name, email, password, role="student"):
+    try:
+        with get_connection() as conn:
+            conn.execute(
+                "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
+                (name, email.lower().strip(), hash_password(password), role),
+            )
+        return True
+    except sqlite3.IntegrityError:
+        return False
+
+def verify_password(password, stored):
+    salt_hex, hash_hex = stored.split("$")
+    h = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt_hex), 100000)
+    return h.hex() == hash_hex
+
+
+def login_user(email, password):
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email.lower().strip(),)
+        ).fetchone()
+    if row and verify_password(password, row["password_hash"]):
+        return dict(row)
+    return None
+
+def make_admin(email):
+    with get_connection() as conn:
+        conn.execute(
+            "UPDATE users SET role = 'admin' WHERE email = ?",
+            (email.lower().strip(),),
         )

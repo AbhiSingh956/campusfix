@@ -101,8 +101,49 @@ def page_admin():
 
 st.title("🛠️ CampusFix")
 st.caption("Report college problems and track their resolution.")
-page = st.sidebar.radio("Menu", ["Report a problem", "Track my complaints", "Admin"])
 
+if "user" not in st.session_state:
+    st.session_state.user = None
+
+
+def page_auth():
+    tab1, tab2 = st.tabs(["Login", "Register"])
+    with tab1:
+        email = st.text_input("Email", key="login_email")
+        password = st.text_input("Password", type="password", key="login_pw")
+        if st.button("Login"):
+            user = db.login_user(email, password)
+            if user:
+                st.session_state.user = user
+                st.rerun()
+            else:
+                st.error("Wrong email or password")
+    with tab2:
+        name = st.text_input("Name", key="reg_name")
+        email = st.text_input("Email", key="reg_email")
+        password = st.text_input("Password", type="password", key="reg_pw")
+        if st.button("Register"):
+            if not name or not email or len(password) < 6:
+                st.error("Fill all fields (password min 6 characters)")
+            elif db.register_user(name, email, password):
+                st.success("Registered! Now go to the Login tab.")
+            else:
+                st.error("This email is already registered")
+
+
+if st.session_state.user is None:
+    page_auth()
+    st.stop()
+
+st.sidebar.write(f"👤 {st.session_state.user['name']}")
+if st.sidebar.button("Logout"):
+    st.session_state.user = None
+    st.rerun()
+if st.session_state.user["role"] == "admin":
+    menu = ["Report a problem", "Track my complaints", "Admin"]
+else:
+    menu = ["Report a problem", "Track my complaints"]
+page = st.sidebar.radio("Menu", menu)
 if page == "Report a problem":
     page_report()
 elif page == "Track my complaints":
