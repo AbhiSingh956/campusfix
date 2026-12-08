@@ -58,7 +58,7 @@ def page_report():
                                    description.strip(), save_photo(photo))
             db.set_complaint_user(cid, st.session_state.user["email"])
             st.success(f"Complaint submitted! Your complaint ID is #{cid}. "
-                       "Use your roll number in 'Track my complaints' to see the status.")
+                       "Check 'Track my complaints' to see the status.")
 
 
 def page_track():

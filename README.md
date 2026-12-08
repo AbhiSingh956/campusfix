@@ -1,21 +1,30 @@
-# CampusFix - Smart College Problem Solver
+# CampusFix – College Complaint Tracker
 
-Students report college problems (broken fan, dirty washroom, water issue) with a photo, and the admin tracks each one from Pending to In Progress to Resolved.
+A web app where students report college problems (broken fans, washroom cleanliness, WiFi, etc.) with a photo, and admins track and resolve them.
 
 ## Features
-- Complaint form with category, location, description and photo
-- Students track their complaints using their roll number
-- Admin dashboard with status counts, filter and status update
+- Login and register with hashed passwords (PBKDF2 + salt)
+- Role-based access: students and admins see different menus
+- Students report problems with category, location, description and optional photo
+- Students see only their own complaints and their status
+- Admin dashboard to view all complaints and update status (Pending / In Progress / Resolved)
 
 ## Tech Stack
 Python, Streamlit, SQLite
 
 ## Run locally
+```
 pip install -r requirements.txt
-streamlit run app.py
+py -m streamlit run app.py
+```
+
+## Make a user an admin
+After registering, run this once (replace the email):
+```
+py -c "import db; db.make_admin('your@email.com')"
+```
 
 ## Roadmap
-- [ ] Login for students and admin
-- [ ] Duplicate complaint detection
-- [ ] Automatic priority suggestion
-- [ ] Deploy on Streamlit Cloud
+- Duplicate complaint detection
+- Basic NLP/AI categorisation
+- Deployment on Streamlit Cloud
