@@ -47,6 +47,10 @@ def init_db():
                 role TEXT NOT NULL DEFAULT 'student'
             )
         """)
+        try:
+            conn.execute("ALTER TABLE complaints ADD COLUMN user_email TEXT")
+        except sqlite3.OperationalError:
+            pass
 
 
 def add_complaint(student_name, roll_no, category, location, description, photo_path=None):
@@ -127,3 +131,19 @@ def make_admin(email):
             "UPDATE users SET role = 'admin' WHERE email = ?",
             (email.lower().strip(),),
         )
+
+def set_complaint_user(complaint_id, email):
+    with get_connection() as conn:
+        conn.execute(
+            "UPDATE complaints SET user_email = ? WHERE id = ?",
+            (email, complaint_id),
+        )
+
+
+def get_complaints_by_email(email):
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM complaints WHERE user_email = ? ORDER BY id DESC",
+            (email,),
+        ).fetchall()
+    return [dict(r) for r in rows]

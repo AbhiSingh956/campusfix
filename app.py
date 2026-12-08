@@ -42,7 +42,7 @@ def show_complaint(c, show_student=False):
 def page_report():
     st.header("Report a problem")
     with st.form("report_form", clear_on_submit=True):
-        name = st.text_input("Your name")
+        name = st.text_input("Your name", value=st.session_state.user["name"], disabled=True)
         roll_no = st.text_input("Roll number")
         category = st.selectbox("Category", db.CATEGORIES)
         location = st.selectbox("Location", db.LOCATIONS)
@@ -56,26 +56,24 @@ def page_report():
         else:
             cid = db.add_complaint(name.strip(), roll_no.strip().upper(), category, location,
                                    description.strip(), save_photo(photo))
+            db.set_complaint_user(cid, st.session_state.user["email"])
             st.success(f"Complaint submitted! Your complaint ID is #{cid}. "
                        "Use your roll number in 'Track my complaints' to see the status.")
 
 
 def page_track():
     st.header("Track my complaints")
-    roll_no = st.text_input("Enter your roll number")
-    if roll_no.strip():
-        complaints = db.get_complaints_by_roll(roll_no.strip().upper())
-        if not complaints:
-            st.info("No complaints found for this roll number.")
-        for c in complaints:
-            show_complaint(c)
+    complaints = db.get_complaints_by_email(st.session_state.user["email"])
+    if not complaints:
+        st.info("You haven't reported any complaints yet.")
+    for c in complaints:
+        show_complaint(c)
 
 
 def page_admin():
     st.header("Admin dashboard")
-    password = st.sidebar.text_input("Admin password", type="password")
-    if password != ADMIN_PASSWORD:
-        st.info("Enter the admin password in the sidebar.")
+    if st.session_state.user["role"] != "admin":
+        st.error("Admin access only.")
         return
 
     all_c = db.get_all_complaints()
