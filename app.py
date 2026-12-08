@@ -54,9 +54,11 @@ def page_report():
         if not name.strip() or not roll_no.strip() or not description.strip():
             st.error("Please fill name, roll number and description.")
         else:
+            similar = db.find_similar_complaint(category, location)
             cid = db.add_complaint(name.strip(), roll_no.strip().upper(), category, location,
                                    description.strip(), save_photo(photo))
             db.set_complaint_user(cid, st.session_state.user["email"])
+            if similar: st.warning(f"Note: a similar complaint (#{similar}) is already open for this category and location.")
             st.success(f"Complaint submitted! Your complaint ID is #{cid}. "
                        "Check 'Track my complaints' to see the status.")
 

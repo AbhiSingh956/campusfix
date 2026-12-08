@@ -147,3 +147,14 @@ def get_complaints_by_email(email):
             (email,),
         ).fetchall()
     return [dict(r) for r in rows]
+
+def find_similar_complaint(category, location):
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id FROM complaints "
+            "WHERE category = ? AND location = ? "
+            "AND status IN ('Pending', 'In Progress') "
+            "ORDER BY id DESC LIMIT 1",
+            (category, location),
+        ).fetchone()
+    return row["id"] if row else None
