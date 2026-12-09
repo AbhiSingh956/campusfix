@@ -28,3 +28,5 @@ py -c "import db; db.make_admin('your@email.com')"
 - Duplicate complaint detection
 - Basic NLP/AI categorisation
 - Deployment on Streamlit Cloud
+## Screenshots
+![Report page](screenshots/report.png)
