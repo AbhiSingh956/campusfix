@@ -8,6 +8,8 @@ A web app where students report college problems (broken fans, washroom cleanlin
 - Students report problems with category, location, description and optional photo
 - Students see only their own complaints and their status
 - Admin dashboard to view all complaints and update status (Pending / In Progress / Resolved)
+- Duplicate complaint warning when a similar open complaint already exists
+- Auto-detects complaint category from the description (keyword-based)
 
 ## Tech Stack
 Python, Streamlit, SQLite
@@ -25,8 +27,6 @@ py -c "import db; db.make_admin('your@email.com')"
 ```
 
 ## Roadmap
-- Duplicate complaint detection
-- Basic NLP/AI categorisation
 - Deployment on Streamlit Cloud
 ## Screenshots
 ![Report page](screenshots/report.png)
