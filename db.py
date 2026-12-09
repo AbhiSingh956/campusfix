@@ -177,3 +177,14 @@ def suggest_category(text):
         if score > best_score:
             best, best_score = category, score
     return best
+
+def ensure_admin(email, password):
+    if not email or not password:
+        return
+    email = email.lower().strip()
+    with get_connection() as conn:
+        row = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+    if row:
+        make_admin(email)
+    else:
+        register_user("Admin", email, password, role="admin")

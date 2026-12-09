@@ -11,6 +11,7 @@ import db
 
 st.set_page_config(page_title="CampusFix", page_icon="🛠️", layout="centered")
 db.init_db()
+db.ensure_admin(os.environ.get("CAMPUSFIX_ADMIN_EMAIL"), os.environ.get("CAMPUSFIX_ADMIN_PASSWORD"))
 
 # Change this! Better: set it as an environment variable CAMPUSFIX_ADMIN_PASSWORD
 ADMIN_PASSWORD = os.environ.get("CAMPUSFIX_ADMIN_PASSWORD", "admin123")
