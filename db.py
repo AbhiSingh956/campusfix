@@ -158,3 +158,22 @@ def find_similar_complaint(category, location):
             (category, location),
         ).fetchone()
     return row["id"] if row else None
+
+
+CATEGORY_KEYWORDS = {
+    "Electrical (fan/light)": {"fan", "fans", "light", "lights", "bulb", "tubelight", "switch", "socket", "wire", "electricity", "projector"},
+    "Furniture (bench/desk)": {"bench", "benches", "desk", "desks", "chair", "chairs", "table", "tables"},
+    "Washroom/Cleanliness": {"washroom", "toilet", "bathroom", "dirty", "clean", "garbage", "dustbin", "smell", "flush"},
+    "Water": {"water", "tap", "taps", "cooler", "leak", "leaking", "purifier"},
+    "Internet/WiFi": {"wifi", "internet", "network", "router", "wi-fi"},
+}
+
+
+def suggest_category(text):
+    words = set(text.lower().replace(",", " ").replace(".", " ").split())
+    best, best_score = None, 0
+    for category, keywords in CATEGORY_KEYWORDS.items():
+        score = len(words & keywords)
+        if score > best_score:
+            best, best_score = category, score
+    return best

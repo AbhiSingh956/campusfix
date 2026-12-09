@@ -44,7 +44,7 @@ def page_report():
     with st.form("report_form", clear_on_submit=True):
         name = st.text_input("Your name", value=st.session_state.user["name"], disabled=True)
         roll_no = st.text_input("Roll number")
-        category = st.selectbox("Category", db.CATEGORIES)
+        category = st.selectbox("Category", ["Auto-detect from description"] + db.CATEGORIES)
         location = st.selectbox("Location", db.LOCATIONS)
         description = st.text_area("Describe the problem (e.g. Fan not working in Room 204)")
         photo = st.file_uploader("Photo (optional)", type=["jpg", "jpeg", "png"])
@@ -54,6 +54,7 @@ def page_report():
         if not name.strip() or not roll_no.strip() or not description.strip():
             st.error("Please fill name, roll number and description.")
         else:
+            if category == "Auto-detect from description": category = db.suggest_category(description) or "Other"
             similar = db.find_similar_complaint(category, location)
             cid = db.add_complaint(name.strip(), roll_no.strip().upper(), category, location,
                                    description.strip(), save_photo(photo))
