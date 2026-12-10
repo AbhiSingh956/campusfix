@@ -1,5 +1,9 @@
 # CampusFix – College Complaint Tracker
 
+**Live demo:** https://campusfix-abhi.streamlit.app
+
+*Demo only. Register with a test account and do not use a real password.*
+
 A web app where students report college problems (broken fans, washroom cleanliness, WiFi, etc.) with a photo, and admins track and resolve them.
 
 ## Features
