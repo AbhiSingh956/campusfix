@@ -102,7 +102,7 @@ st.title("🛠️ CampusFix")
 st.caption("Report college problems and track their resolution.")
 
 if "user" not in st.session_state:
-    st.session_state.user = None
+    st.session_state.user = db.get_user_by_token(st.query_params.get("s"))
 
 
 def page_auth():
@@ -114,6 +114,7 @@ def page_auth():
             user = db.login_user(email, password)
             if user:
                 st.session_state.user = user
+                st.query_params["s"] = db.create_session(user["email"])
                 st.rerun()
             else:
                 st.error("Wrong email or password")
@@ -136,6 +137,8 @@ if st.session_state.user is None:
 
 st.sidebar.write(f"👤 {st.session_state.user['name']}")
 if st.sidebar.button("Logout"):
+    db.delete_session(st.query_params.get("s"))
+    st.query_params.clear()
     st.session_state.user = None
     st.rerun()
 if st.session_state.user["role"] == "admin":

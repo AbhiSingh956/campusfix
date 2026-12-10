@@ -1,5 +1,6 @@
 """Database layer for CampusFix. All SQLite code lives here, UI code lives in app.py."""
 import sqlite3
+import secrets
 import hashlib
 import os
 from datetime import datetime
@@ -188,3 +189,54 @@ def ensure_admin(email, password):
         make_admin(email)
     else:
         register_user("Admin", email, password, role="admin")
+
+from datetime import timedelta
+
+SESSION_DAYS = 1
+
+
+def _ensure_sessions_table(conn):
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS sessions ("
+        "token TEXT PRIMARY KEY, email TEXT NOT NULL, created_at TEXT NOT NULL)"
+    )
+
+
+def create_session(email):
+    token = secrets.token_urlsafe(24)
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with get_connection() as conn:
+        _ensure_sessions_table(conn)
+        conn.execute(
+            "INSERT INTO sessions (token, email, created_at) VALUES (?, ?, ?)",
+            (token, email, now),
+        )
+    return token
+
+
+def get_user_by_token(token):
+    if not token:
+        return None
+    with get_connection() as conn:
+        _ensure_sessions_table(conn)
+        s = conn.execute(
+            "SELECT email, created_at FROM sessions WHERE token = ?", (token,)
+        ).fetchone()
+        if not s:
+            return None
+        created = datetime.strptime(s["created_at"], "%Y-%m-%d %H:%M:%S")
+        if datetime.now() - created > timedelta(days=SESSION_DAYS):
+            conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+            return None
+        row = conn.execute(
+            "SELECT * FROM users WHERE email = ?", (s["email"],)
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def delete_session(token):
+    if not token:
+        return
+    with get_connection() as conn:
+        _ensure_sessions_table(conn)
+        conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
